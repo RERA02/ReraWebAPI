@@ -15,6 +15,7 @@ using ReraModel.CommonFunction;
 using ReraModel.DashboardDepartmentModel;
 using ReraModel.DashboardPromoterModel;
 using ReraModel.HomeModel;
+using ReraModel.UserLoginModel;
 using ReraRepo.Repositories;
 using ReraWebPortal.Middleware;
 using System.Data;
@@ -1847,7 +1848,44 @@ namespace ReraWebPortal.Controllers
             }
             #endregion
         }
+        
+        [HttpPost("ProjectDetailsForJda")]
+        [AllowAnonymous]
+        
+        public async Task<ApiResultMobileApp<ProjectDetailsResponse>> ProjectDetailsForJda(string regNo, int ProjectId)
+        {
+            var result = new ApiResultMobileApp<ProjectDetailsResponse>();
 
+            try
+            {
+                var data = await _unitOfWork.UserRepository.ProjectDetailsForJda(regNo, ProjectId);
+
+                if (data.Project_Details.Project_Name == null)
+                {
+                    result.Status = EnumStatusMA.Failed;
+                    result.Message = "Data not found";
+                    return result;
+                }
+
+                result.Status = EnumStatusMA.Success;
+                result.Message = "Project details retrieved successfully";
+                result.Data = data;
+            }
+            catch (Exception ex)
+            {
+                result.Status = EnumStatusMA.Failed;
+                result.Message = ConstentsMP.MSG_APPService;
+
+                await CreateErrorLog(new NewException
+                {
+                    PageName = PageName,
+                    ActionName = ActionName,
+                    Ex = ex
+                }, _unitOfWork);
+            }
+
+            return result;
+        }
 
     }
 }

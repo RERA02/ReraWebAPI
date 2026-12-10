@@ -141,4 +141,46 @@ namespace ReraModel.UserLoginModel
         public string Encrypted_SSOID { get; set; }
         public string SearchRecordID { get; set; }
     }
+    public class ProjectDetailsResponse
+    {
+        public ProjectDetails Project_Details { get; set; }
+        public LandDetails Land_Details { get; set; }
+        public List<FlatDetails> Flat_Details { get; set; }
+    }
+
+    public class ProjectDetails
+    {
+        public string Project_Name { get; set; }
+        public string Project_Address { get; set; }
+        public string Project_Type { get; set; }
+        public string Promoter_Name { get; set; }
+        public string Registration_Number { get; set; }
+        public string Registration_Date { get; set; }
+        public string Start_Date { get; set; }
+        public string Completion_Date { get; set; }
+        //public string Project_Status { get; set; }
+        public string Tehsil { get; set; }
+        public string Village { get; set; }
+        public decimal Area { get; set; }
+    }
+
+    public class LandDetails
+    {
+        public List<KhasraDetails> Khasra_Details { get; set; }
+    }
+
+    public class KhasraDetails
+    {
+       
+        public string Khasra_Number { get; set; }
+    }
+
+    public class FlatDetails
+    {
+        public string Flat_Number { get; set; }
+        public decimal Area { get; set; }
+        public string Block { get; set; }
+       // public string Type { get; set; }
+       // public string Area_Unit { get; set; }
+    }
 }

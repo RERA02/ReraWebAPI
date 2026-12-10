@@ -74,5 +74,6 @@ namespace ReraCore.Interfaces
         Task<DataTable> GET_ReraProgressReport();
         Task<int>PostreraProgressReport( int total_projects_registered, int residential_projects_registered, int dwelling_units, int carpet_area_lakh_sqmtr, int agents_registered, int cases_filed, int cases_disposed, int state_code, string date);
         Task<int> updateResponseStatus(int Id,string response);
+        Task<ProjectDetailsResponse> ProjectDetailsForJda(string regNo, int ProjectId);
     }
 }

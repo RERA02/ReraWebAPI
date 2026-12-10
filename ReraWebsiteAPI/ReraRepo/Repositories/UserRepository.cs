@@ -1911,6 +1911,100 @@ namespace ReraRepo.Repositories
                 return -1;
             }
         }
+        public async Task<ProjectDetailsResponse> ProjectDetailsForJda(string regNo, int ProjectId)
+        {
+            try
+            {
+                var response = new ProjectDetailsResponse
+                {
+                    Project_Details = new ProjectDetails(),
+                    Land_Details = new LandDetails
+                    {
+                        Khasra_Details = new List<KhasraDetails>()
+                    },
+                    Flat_Details = new List<FlatDetails>()
+                };
 
+                using (var command = _dbContext.CreateCommand())
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.CommandText = "GET_ProjectDetails_ForJDA";
+                    command.Parameters.AddWithValue("@RegNo", regNo);
+                    command.Parameters.AddWithValue("@ProjectId", ProjectId);
+
+                    if (command.Connection.State != ConnectionState.Open)
+                        await command.Connection.OpenAsync();
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        // Result Set 1 : Project Details
+                        if (await reader.ReadAsync())
+                        {
+                            response.Project_Details = new ProjectDetails
+                            {
+                                Project_Name = reader["project_name"]?.ToString(),
+                                Project_Address = reader["project_address"]?.ToString(),
+                                Project_Type = reader["project_type"]?.ToString(),
+                                Promoter_Name = reader["promoter_name"]?.ToString(),
+                                Registration_Number = reader["registration_number"]?.ToString(),
+                                Registration_Date = reader["registration_date"]?.ToString(),
+                                Start_Date = reader["start_date"]?.ToString(),
+                                Completion_Date = reader["completion_date"]?.ToString(),
+                               // Project_Status = reader["project_status"]?.ToString(),
+                                Tehsil = reader["tehsil"]?.ToString(),
+                                Village = reader["village"]?.ToString(),
+                                Area = reader["area"] == DBNull.Value ? 0 : Convert.ToDecimal(reader["area"]),
+                            };
+                        }
+
+                        // Result Set 2 : Khasra Details
+                        if (await reader.NextResultAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                response.Land_Details.Khasra_Details.Add(
+                                    new KhasraDetails
+                                    {
+                                        
+                                        Khasra_Number = reader["khasra_number"]?.ToString()
+                                       
+                                        
+                                    });
+                            }
+                        }
+
+                        // Result Set 3 : Flat Details
+                        if (await reader.NextResultAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                response.Flat_Details.Add(
+                                    new FlatDetails
+                                    {
+                                        Flat_Number = reader["flat_number"]?.ToString(),
+                                        Area = reader["area"] == DBNull.Value ? 0 : Convert.ToDecimal(reader["area"]),
+                                        Block = reader["block"]?.ToString(),
+                                       // Type = reader["type"]?.ToString(),
+                                       // Area_Unit = reader["area_unit"]?.ToString()
+                                    });
+                            }
+                        }
+                    }
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                await AddErrorLog(CommonFuncationHelper.MakeError(new ErrorDescription
+                {
+                    Message = ex.Message,
+                    PageName = _pageName,
+                    ActionName = _actionName
+                }));
+
+                return null;
+            }
+        }
     }
 }
